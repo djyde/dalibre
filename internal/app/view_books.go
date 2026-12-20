@@ -146,7 +146,7 @@ func (a *App) shelfSlotBody(c *ui.Context, s shelf, b *calibre.Book, chosen bool
 	slot.Children(func() {
 		ui.Column(c).Height(shelfBayH).Justify(ui.End).AlignItems(ui.Center).Padding(0, 0, lift, 0).Children(func() {
 			bmp := s.cover(b, theme.CoverH*2)
-			cov := coverObi(c, b, bmp, theme.CoverW, shelfCoverH(bmp), false, s.readerOf(b))
+			cov := coverObi(c, b, bmp, theme.CoverW, shelfCoverH(bmp), false, s.readerOf(b), ui.Cover)
 			if lift > 0 {
 				cov.Shadow(0, 14, 22, -6, ink.Alpha(0.26))
 			}

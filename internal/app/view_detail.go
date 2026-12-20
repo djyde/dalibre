@@ -18,6 +18,14 @@ import (
 	"dalibre/internal/catalog"
 )
 
+const (
+	detailPanelPadding          = theme.Space24
+	detailCoverPadding          = theme.Space24
+	detailCoverHeight           = 228
+	detailCoverMaxWidth         = theme.DetailWidth - 2*detailPanelPadding - 2*detailCoverPadding
+	detailCoverPlaceholderWidth = 152
+)
+
 // detailShown reports whether the detail panel shows: when the user keeps
 // it on and something is selected to show in it. With nothing selected
 // it is away, not an empty panel.
@@ -58,7 +66,7 @@ func (a *App) detailPanelOf(c *ui.Context, pg page, b *calibre.Book, ids []int64
 		case len(ids) > 1:
 			a.multiDetail(c, ids)
 		case b != nil:
-			ui.Scroll(c).Grow(1).Padding(theme.Space24).Gap(theme.Space24).AlignItems(ui.Stretch).Children(func() { a.bookDetail(c, b) })
+			ui.Scroll(c).Grow(1).Padding(detailPanelPadding).Gap(theme.Space24).AlignItems(ui.Stretch).Children(func() { a.bookDetail(c, b) })
 		default:
 			ui.Column(c).Grow(1).Center().Gap(theme.Space8).Padding(theme.Space32).Children(func() {
 				ui.Icon(c, icons.BookOpen).FontSize(28).TextColor(pal().IconMuted)
@@ -92,12 +100,27 @@ func (a *App) multiDetail(c *ui.Context, ids []int64) {
 	})
 }
 
+func detailCoverSize(bmp *ui.Bitmap) (float32, float32) {
+	if bmp == nil {
+		return detailCoverPlaceholderWidth, detailCoverHeight
+	}
+	w, h := bmp.Size()
+	if w <= 0 || h <= 0 {
+		return detailCoverPlaceholderWidth, detailCoverHeight
+	}
+	scale := min(float32(detailCoverHeight)/float32(h), float32(detailCoverMaxWidth)/float32(w))
+	return float32(w) * scale, float32(h) * scale
+}
+
 func (a *App) bookDetail(c *ui.Context, b *calibre.Book) {
 	d := a.detailsOf(b)
+	bmp := a.cover(b, detailCoverHeight*2)
+	coverWidth, coverHeight := detailCoverSize(bmp)
 	// Cover, title, actions.
 	ui.Column(c).Gap(theme.Space20).AlignItems(ui.Center).Children(func() {
-		ui.Row(c).FillWidth().Justify(ui.Center).Padding(theme.Space24, 0).Radius(theme.RadiusLG).Background(pal().Subtle).Children(func() {
-			coverObi(c, b, a.cover(b, 456), 152, 228, false, a.readerName(b.ID))
+		ui.Row(c).FillWidth().Height(detailCoverHeight + 2*detailCoverPadding).Justify(ui.Center).AlignItems(ui.Center).
+			Radius(theme.RadiusLG).Background(pal().Subtle).Children(func() {
+			coverObi(c, b, bmp, coverWidth, coverHeight, false, a.readerName(b.ID), ui.Contain)
 			// The book's actions, in the cover's corner.
 			ui.Box(c).Absolute().Top(theme.Space8).Right(theme.Space8).Children(func() {
 				// Raised off the cover's backdrop so it reads as a button.

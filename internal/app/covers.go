@@ -178,20 +178,20 @@ func (a *App) coverView(c *ui.Context, b *calibre.Book, w, h float32, small bool
 // coverOf draws the cover in a w×h box from bmp, or a typographic one
 // when bmp is nil.
 func coverOf(c *ui.Context, b *calibre.Book, bmp *ui.Bitmap, w, h float32, small bool) ui.Element {
-	return coverObi(c, b, bmp, w, h, small, "")
+	return coverObi(c, b, bmp, w, h, small, "", ui.Cover)
 }
 
 // coverObi is coverOf wearing the obi of the reader the book is on;
 // reader "" for none. A typographic cover's title moves up above the obi;
 // an image is covered by it, as by a real one.
-func coverObi(c *ui.Context, b *calibre.Book, bmp *ui.Bitmap, w, h float32, small bool, reader string) ui.Element {
+func coverObi(c *ui.Context, b *calibre.Book, bmp *ui.Bitmap, w, h float32, small bool, reader string, fit ui.Fit) ui.Element {
 	if small {
 		reader = ""
 	}
 	box := ui.Box(c).Size(w, h).Radius(2, 4, 4, 2).Clip().Shadow(0, 1, 1, 0, ui.RGBA(26, 23, 18, 0.12)).Shadow(0, 6, 14, -4, ui.RGBA(26, 23, 18, 0.16))
 	if bmp != nil {
 		box.Children(func() {
-			ui.Image(c, bmp).Fill().Fit(ui.Cover)
+			ui.Image(c, bmp).Fill().Fit(fit)
 			spine(c, small)
 			if reader != "" {
 				widgets.ReaderObi(c, reader, w)

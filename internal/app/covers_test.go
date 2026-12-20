@@ -6,6 +6,8 @@ import (
 	"os"
 	"testing"
 	"time"
+
+	"github.com/egoist/mygo/ui"
 )
 
 // A cover stays decoded while builds draw it and for coverKeep after,
@@ -45,5 +47,29 @@ func TestCoverCacheDropsUndrawnCovers(t *testing.T) {
 	}
 	if len(cc.bitmaps) != 1 {
 		t.Fatalf("a cover drawn in every build went")
+	}
+}
+
+func TestDetailCoverSize(t *testing.T) {
+	for _, tc := range []struct {
+		name                  string
+		width, height         int
+		wantWidth, wantHeight float32
+	}{
+		{name: "placeholder", wantWidth: 152, wantHeight: 228},
+		{name: "small portrait", width: 76, height: 114, wantWidth: 152, wantHeight: 228},
+		{name: "large square", width: 304, height: 304, wantWidth: 228, wantHeight: 228},
+		{name: "wide cover", width: 488, height: 244, wantWidth: 244, wantHeight: 122},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var bmp *ui.Bitmap
+			if tc.width > 0 {
+				bmp = ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, tc.width, tc.height)))
+			}
+			w, h := detailCoverSize(bmp)
+			if w != tc.wantWidth || h != tc.wantHeight {
+				t.Fatalf("cover size = %g × %g, want %g × %g", w, h, tc.wantWidth, tc.wantHeight)
+			}
+		})
 	}
 }
