@@ -65,7 +65,7 @@ func (m *Metadata) normalize() {
 	m.Languages = cleanList(m.Languages)
 	m.Series = strings.TrimSpace(m.Series)
 	m.Publisher = strings.TrimSpace(m.Publisher)
-	if m.SeriesIndex <= 0 {
+	if m.SeriesIndex < 0 {
 		m.SeriesIndex = 1
 	}
 	m.Rating = max(0, min(10, m.Rating))
@@ -358,6 +358,9 @@ type NewBook struct {
 func (l *Library) AddBook(nb NewBook) (int64, error) {
 	m := nb.Metadata
 	m.normalize()
+	if m.SeriesIndex == 0 { // the file or source gave none
+		m.SeriesIndex = 1
+	}
 	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(nb.File), "."))
 	if ext == "" {
 		return 0, fmt.Errorf("%s has no extension", nb.File)
