@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -551,10 +552,7 @@ func containsID(ids []int64, id int64) bool {
 }
 
 func seriesIndex(f float64) string {
-	if f == float64(int64(f)) {
-		return fmt.Sprint(int64(f))
-	}
-	return fmt.Sprintf("%.1f", f)
+	return strconv.FormatFloat(f, 'f', -1, 64)
 }
 
 func humanSize(n int64) string {

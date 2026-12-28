@@ -97,7 +97,10 @@ func (a *App) openEditor(b *calibre.Book) {
 
 // metadata returns what the editor holds as calibre metadata.
 func (e *editState) metadata() calibre.Metadata {
-	idx, _ := strconv.ParseFloat(strings.TrimSpace(e.seriesIndex), 64)
+	idx, err := strconv.ParseFloat(strings.TrimSpace(e.seriesIndex), 64)
+	if err != nil {
+		idx = 1
+	}
 	m := calibre.Metadata{
 		Title: e.title, Authors: e.authors, AuthorSort: e.authorSort, Series: e.series, SeriesIndex: idx,
 		Tags: e.tags, Publisher: e.publisher, Rating: e.rating * 2, Pubdate: e.pubdate,

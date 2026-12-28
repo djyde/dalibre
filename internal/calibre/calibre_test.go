@@ -285,6 +285,28 @@ func TestBookLifecycle(t *testing.T) {
 	}
 }
 
+func TestUpdateMetadataSeriesIndex(t *testing.T) {
+	lib := newTestLibrary(t)
+	id, err := lib.AddBook(NewBook{File: writeTemp(t, "in.epub", "x"), Metadata: Metadata{Title: "Prequel", Series: "Saga"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := lib.Book(id)
+	if b.SeriesIndex != 1 {
+		t.Errorf("series index of a new book = %v, want 1", b.SeriesIndex)
+	}
+	for _, idx := range []float64{0, 0.5, 1.25} {
+		m := b.Metadata(nil)
+		m.SeriesIndex = idx
+		if err := lib.UpdateMetadata(id, m); err != nil {
+			t.Fatal(err)
+		}
+		if b, _ = lib.Book(id); b.SeriesIndex != idx {
+			t.Errorf("series index = %v, want %v", b.SeriesIndex, idx)
+		}
+	}
+}
+
 func TestSetCoverReencodes(t *testing.T) {
 	lib := newTestLibrary(t)
 	id, err := lib.AddBook(NewBook{File: writeTemp(t, "a.epub", "x"), Metadata: Metadata{Title: "A", Authors: []string{"B"}}})
